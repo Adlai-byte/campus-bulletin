@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  Platform,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,14 +23,17 @@ export default function ImagePickerButton({ imageUri, onImageSelected, onImageRe
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [16, 9],
-      quality: 0.7,
+      quality: 0.3,
+      base64: true,
     });
 
     if (!result.canceled && result.assets[0]) {
-      onImageSelected(result.assets[0].uri);
+      const asset = result.assets[0];
+      const base64Uri = `data:image/jpeg;base64,${asset.base64}`;
+      onImageSelected(base64Uri);
     }
   }
 
@@ -46,15 +50,22 @@ export default function ImagePickerButton({ imageUri, onImageSelected, onImageRe
     const result = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       aspect: [16, 9],
-      quality: 0.7,
+      quality: 0.3,
+      base64: true,
     });
 
     if (!result.canceled && result.assets[0]) {
-      onImageSelected(result.assets[0].uri);
+      const asset = result.assets[0];
+      const base64Uri = `data:image/jpeg;base64,${asset.base64}`;
+      onImageSelected(base64Uri);
     }
   }
 
   function handlePress() {
+    if (Platform.OS === "web") {
+      pickImage();
+      return;
+    }
     Alert.alert("Add Image", "Choose an option", [
       { text: "Take Photo", onPress: takePhoto },
       { text: "Choose from Library", onPress: pickImage },

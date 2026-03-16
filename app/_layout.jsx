@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Redirect, Stack } from "expo-router";
+import { Redirect, Stack, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { subscribeToAuthChanges } from "../services/firebase";
 import { Colors } from "../constants/theme";
@@ -7,6 +7,7 @@ import { View, ActivityIndicator, StyleSheet } from "react-native";
 
 export default function RootLayout() {
   const [user, setUser] = useState(undefined); // undefined = loading
+  const segments = useSegments();
 
   useEffect(() => {
     const unsubscribe = subscribeToAuthChanges((firebaseUser) => {
@@ -24,10 +25,7 @@ export default function RootLayout() {
     );
   }
 
-  // Redirect unauthenticated users to the login screen
-  if (!user) {
-    return <Redirect href="/(auth)/login" />;
-  }
+  const inAuthGroup = segments[0] === "(auth)";
 
   return (
     <>
@@ -52,8 +50,10 @@ export default function RootLayout() {
             title: "Edit Post",
           }}
         />
-        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack>
+      {!user && !inAuthGroup && <Redirect href="/(auth)/login" />}
+      {user && inAuthGroup && <Redirect href="/(tabs)" />}
     </>
   );
 }

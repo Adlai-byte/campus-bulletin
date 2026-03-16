@@ -8,6 +8,7 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  Platform,
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -50,7 +51,20 @@ export default function ProfileScreen() {
     fetchMyPosts();
   }
 
-  function handleDelete(postId) {
+  async function handleDelete(postId) {
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm(
+        "Are you sure you want to delete this post? This cannot be undone."
+      );
+      if (!confirmed) return;
+      try {
+        await deletePost(postId);
+        setPosts((prev) => prev.filter((p) => p.id !== postId));
+      } catch (error) {
+        window.alert(error.message);
+      }
+      return;
+    }
     Alert.alert(
       "Delete Post",
       "Are you sure you want to delete this post? This cannot be undone.",
@@ -72,7 +86,17 @@ export default function ProfileScreen() {
     );
   }
 
-  function handleSignOut() {
+  async function handleSignOut() {
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm("Are you sure you want to sign out?");
+      if (!confirmed) return;
+      try {
+        await logoutUser();
+      } catch (error) {
+        window.alert(error.message);
+      }
+      return;
+    }
     Alert.alert("Sign Out", "Are you sure you want to sign out?", [
       { text: "Cancel", style: "cancel" },
       {

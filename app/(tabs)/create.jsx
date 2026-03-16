@@ -49,19 +49,13 @@ export default function CreatePostScreen() {
         },
         imageUri
       );
-      Alert.alert("Success", "Your post has been published!", [
-        {
-          text: "OK",
-          onPress: () => {
-            setTitle("");
-            setBody("");
-            setCategory("General");
-            setImageUri(null);
-            setErrors({});
-            router.navigate("/(tabs)");
-          },
-        },
-      ]);
+      setTitle("");
+      setBody("");
+      setCategory("General");
+      setImageUri(null);
+      setErrors({});
+      Alert.alert("Success", "Your post has been published!");
+      router.navigate("/(tabs)");
     } catch (error) {
       Alert.alert("Error", error.message);
     } finally {

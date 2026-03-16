@@ -77,9 +77,8 @@ export default function EditPostScreen() {
         },
         isNewImage ? imageUri : null
       );
-      Alert.alert("Success", "Post updated!", [
-        { text: "OK", onPress: () => router.back() },
-      ]);
+      Alert.alert("Success", "Post updated!");
+      router.back();
     } catch (error) {
       Alert.alert("Error", error.message);
     } finally {
